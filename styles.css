@@ -1,0 +1,16 @@
+.timeline-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.timeline-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  overflow-x: auto;
+}
+
+.timeline-clip.voice { border-left-color: #f59e0b; }
+.timeline-clip.music { border-left-color: #a855f7; }

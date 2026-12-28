@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editor de Video</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Editor de Video</h1>
+      <p>Bienvenido al editor de video en el navegador, un espacio donde podrás crear videos a partir de imágenes.</p>
+      <p>Desplázate hacia abajo para comenzar a crear.</p>
+    </header>
+
+    <main>
+      <!-- PASO #1 -->
+      <section id="paso1" aria-labelledby="titulo-paso1">
+        <h2 id="titulo-paso1"><span class="badge" aria-hidden="true">Paso #1</span> Agrega los vídeos e imágenes a tu video</h2>
+
+        <div class="actions" role="group" aria-label="Acciones para agregar medios">
+          <button id="uploadImagesBtn" class="file-btn" type="button">
+            Subir imágenes desde el PC o móvil
+          </button>
+          <input id="imageInput" type="file" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1" />
+
+          <button id="uploadVideoBtn" class="file-btn secondary" type="button">
+            Agregar video
+          </button>
+          <input id="videoInput" type="file" accept="video/*" multiple hidden aria-hidden="true" tabindex="-1" />
+        </div>
+
+        <div id="mediaList" class="media-list" role="region" aria-live="polite" aria-label="Lista de imágenes y videos agregados">
+          <p style="color: var(--muted); font-size: 0.92rem; margin: 0;">Aún no has subido imágenes ni videos.</p>
+        </div>
+      </section>
+
+      <!-- PASO #2: AGREGAR AUDIO -->
+      <section id="paso2" aria-labelledby="titulo-paso2">
+        <h2 id="titulo-paso2"><span class="badge" aria-hidden="true">Paso #2</span> Agregar audio</h2>
+
+        <div class="actions" role="group" aria-label="Botones para agregar audio">
+          <button id="uploadVoiceBtn" class="file-btn" type="button">
+            Agregar voz en off
+          </button>
+          <input id="voiceInput" type="file" accept="audio/*" hidden aria-hidden="true" tabindex="-1" />
+
+          <button id="uploadMusicBtn" class="file-btn secondary" type="button">
+            Agregar música de fondo
+          </button>
+          <input id="musicInput" type="file" accept="audio/*" hidden aria-hidden="true" tabindex="-1" />
+        </div>
+
+        <div id="voiceCard" class="audio-card hidden" role="region" aria-labelledby="voiceHeading">
+          <h3 id="voiceHeading">Voz en off: <span id="voiceName" style="font-weight: 400; color: var(--muted);"></span></h3>
+          <div class="controls">
+            <div class="field">
+              <label for="voiceStart">Inicio de narración (s)</label>
+              <input id="voiceStart" type="number" min="0" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label for="voicePauseAt">Pausa en el video (s)</label>
+              <input id="voicePauseAt" type="number" min="0" step="0.5" placeholder="Opcional" />
+            </div>
+            <div class="field">
+              <label for="voiceResumeAt">Volver a comenzar (s)</label>
+              <input id="voiceResumeAt" type="number" min="0" step="0.5" placeholder="Opcional" />
+            </div>
+            <div class="field">
+              <label for="voiceEnd">Fin de narración (s)</label>
+              <input id="voiceEnd" type="number" min="0" step="0.5" placeholder="Final" />
+            </div>
+            <button id="removeVoiceBtn" class="danger" type="button" aria-label="Quitar voz en off">Quitar</button>
+          </div>
+        </div>
+
+        <div id="musicCard" class="audio-card hidden" role="region" aria-labelledby="musicHeading">
+          <h3 id="musicHeading">Música de fondo: <span id="musicName" style="font-weight: 400; color: var(--muted);"></span></h3>
+          <div class="controls">
+            <div class="field">
+              <label for="musicVolume">Volumen (%)</label>
+              <select id="musicVolume"></select>
+            </div>
+            <div class="field">
+              <label for="musicStart">Inicio (s)</label>
+              <input id="musicStart" type="number" min="0" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label for="musicEnd">Fin (s)</label>
+              <input id="musicEnd" type="number" min="0" step="0.5" placeholder="Final" />
+            </div>
+            <button id="removeMusicBtn" class="danger" type="button" aria-label="Quitar música de fondo">Quitar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO #3: LÍNEA DE TIEMPO Y REPRODUCCIÓN DEL VIDEO FORMADO -->
+      <section id="paso3" aria-labelledby="titulo-paso3">
+        <h2 id="titulo-paso3"><span class="badge" aria-hidden="true">Paso #3</span> Línea de tiempo y reproducción</h2>
+
+        <div class="preview-wrap">
+          <canvas id="previewCanvas" width="1920" height="1080" aria-label="Vista previa del video con imágenes, videos y audios"></canvas>
+        </div>
+
+        <div id="timeline" class="timeline" role="region" aria-label="Línea de tiempo con imágenes, videos y audios">
+          <span class="timeline-empty">Tu línea de tiempo aparecerá aquí cuando agregues imágenes o videos.</span>
+        </div>
+
+        <div class="actions" role="group" aria-label="Controles de reproducción" style="align-items: center;">
+          <button id="playPauseBtn" type="button">Reproducir video</button>
+          <span id="timeDisplay" aria-live="off" style="color: var(--muted); font-size: 0.95rem;">0.0 s / 0.0 s</span>
+        </div>
+      </section>
+
+      <!-- VIDEO TERMINADO -->
+      <section id="exportar" aria-labelledby="titulo-exportar">
+        <h2 id="titulo-exportar"><span class="badge" aria-hidden="true">Final</span> Video terminado</h2>
+        <p style="color: var(--muted); margin-top: 0;">
+          Exporta tu proyecto en calidad <strong>1080p (1920×1080)</strong>. El archivo se guardará directamente en la carpeta de descargas de tu PC o móvil.
+        </p>
+
+        <div class="field" style="max-width: 460px; margin-bottom: 0.75rem;">
+          <label for="videoTitleInput">Título del video</label>
+          <input
+            id="videoTitleInput"
+            type="text"
+            placeholder="Ej. Recuerdos de viaje"
+            maxlength="80"
+          />
+        </div>
+
+        <div class="field" style="margin-bottom: 1rem;">
+          <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text);">
+            <input id="titleIntroCheckbox" type="checkbox" checked />
+            Mostrar título como portada de 2 segundos al inicio
+          </label>
+        </div>
+
+        <button id="exportBtn" class="success" type="button">Exportar como MP4 (1080p)</button>
+        <progress id="exportProgress" value="0" max="100" aria-label="Progreso de exportación"></progress>
+        <div id="exportStatus" class="status" role="status" aria-live="polite"></div>
+      </section>
+      </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
